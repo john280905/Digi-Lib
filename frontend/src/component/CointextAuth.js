@@ -1,4 +1,10 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 
@@ -8,6 +14,19 @@ export const AuthProvider = ({ children }) => {
   const navigate = useNavigate();
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(localStorage.getItem("token"));
+
+  // useCallback ensures reference stability for logout
+  const logout = useCallback(
+    (message) => {
+      localStorage.removeItem("token");
+      setToken(null);
+      setUser(null);
+      console.log(message, "message from logout");
+      alert("Logged out successfully");
+      navigate("/login");
+    },
+    [navigate]
+  );
 
   useEffect(() => {
     let logoutTimer;
@@ -45,20 +64,11 @@ export const AuthProvider = ({ children }) => {
 
     verifyToken();
     return () => clearTimeout(logoutTimer);
-  }, [token]);
+  }, [token, logout]); // Added logout to deps
 
   const login = (token) => {
     localStorage.setItem("token", token);
     setToken(token);
-  };
-
-  const logout = (message) => {
-    localStorage.removeItem("token");
-    setToken(null);
-    setUser(null);
-    console.log(message, "message from logout");
-    alert("Logged out successfully");
-    navigate("/login");
   };
 
   return (
